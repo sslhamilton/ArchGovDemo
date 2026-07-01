@@ -676,7 +676,7 @@ resource "aws_lb_listener" "app" {
 - [ ] **Step 3: Verify the full stack plans cleanly and offline**
 
 Run: `cd infra && terraform validate && terraform plan -out=tfplan`
-Expected: `terraform validate` succeeds; `terraform plan` completes with a summary like `Plan: 14 to add, 0 to change, 0 to destroy.` and no AWS API/credential errors (the `skip_*` provider flags mean this works with no real AWS account).
+Expected: `terraform validate` succeeds; `terraform plan` completes with a summary like `Plan: 20 to add, 0 to change, 0 to destroy.` (6 resources from Task 4's network + 2 from Task 5's security groups + 4 from Task 6's S3 bucket + 8 from this task's IAM/ECS/ALB resources = 20) and no AWS API/credential errors (the `skip_*` provider flags mean this works with no real AWS account).
 
 - [ ] **Step 4: Commit**
 
