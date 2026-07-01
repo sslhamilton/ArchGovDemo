@@ -1,0 +1,8 @@
+.superpowers/
+node_modules/
+*.tfstate
+*.tfstate.backup
+.terraform/
+tfplan
+plan.json
+.DS_Store
