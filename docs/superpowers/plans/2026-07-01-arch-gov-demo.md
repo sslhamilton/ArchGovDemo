@@ -807,7 +807,7 @@ test_bucket_without_public_access_block_is_denied {
 	violations := deny with input as missing_pab_plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "security-baseline.md #1")
+	contains(msg, "security-baseline.md #1")
 }
 
 partial_pab_plan := {"resource_changes": [
@@ -858,7 +858,7 @@ test_open_ssh_ingress_is_denied {
 	violations := deny with input as open_ssh_sg_plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "security-baseline.md #2")
+	contains(msg, "security-baseline.md #2")
 }
 ```
 
@@ -967,7 +967,7 @@ test_resource_missing_tags_is_denied {
 	violations := deny with input as missing_tags_plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "tagging-cost.md #3")
+	contains(msg, "tagging-cost.md #3")
 }
 
 untaggable_resource_plan := {"resource_changes": [{
@@ -1117,7 +1117,7 @@ test_raw_ec2_instance_is_denied {
 	violations := deny with input as plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "architecture-patterns.md #5")
+	contains(msg, "architecture-patterns.md #5")
 }
 
 test_ecs_service_without_public_ip_has_no_violations {
@@ -1138,7 +1138,7 @@ test_ecs_service_with_public_ip_is_denied {
 	violations := deny with input as plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "architecture-patterns.md #6")
+	contains(msg, "architecture-patterns.md #6")
 }
 ```
 
@@ -1222,7 +1222,7 @@ test_unapproved_region_is_denied {
 	violations := deny with input as plan
 	count(violations) == 1
 	msg := violations[_]
-	strings.contains(msg, "data-residency.md #7")
+	contains(msg, "data-residency.md #7")
 }
 
 compliant_bucket_plan := {"resource_changes": [
