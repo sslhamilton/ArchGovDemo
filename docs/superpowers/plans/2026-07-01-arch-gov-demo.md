@@ -1361,12 +1361,9 @@ Expected: `conftest --version` prints `0.56.0`.
 
 - [ ] **Step 3: Run conftest against the compliant plan**
 
-Run: `conftest test infra/plan.json --policy policy --output table`
-Expected: all 4 policy packages report `0` failures, e.g.:
-```
-4 tests, 4 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
-```
-If any failures appear, they point at a mismatch between an infra resource (Tasks 4–7) and a policy rule (Tasks 8–12) — fix the infra or the policy before continuing, since this is the demo's proof that the "happy path" is actually clean.
+Run: `conftest test infra/plan.json --policy policy --all-namespaces --output table`
+Expected: a table with every row showing `success` across all 4 `governance.*` namespaces (`architecture_patterns`, `data_residency`, `security_baseline`, `tagging_cost`), and exit code `0` — no `failure` rows. Note: the `--all-namespaces` flag is required — conftest's default namespace filter is `main`, and none of this project's policies use that package name (they use `governance.<domain>`), so omitting the flag silently reports `0 tests, 0 passed` instead of actually checking anything.
+If any `failure` rows appear, they point at a mismatch between an infra resource (Tasks 4–7) and a policy rule (Tasks 8–12) — fix the infra or the policy before continuing, since this is the demo's proof that the "happy path" is actually clean.
 
 - [ ] **Step 4: Clean up local artifacts (already gitignored, but confirm nothing leaked)**
 
@@ -1454,7 +1451,7 @@ jobs:
           sudo mv conftest /usr/local/bin/conftest
 
       - name: Run conftest against the plan
-        run: conftest test infra/plan.json --policy policy --output table
+        run: conftest test infra/plan.json --policy policy --all-namespaces --output table
 ```
 
 - [ ] **Step 2: Validate the YAML is well-formed**
@@ -1489,7 +1486,7 @@ _(This workflow is fully exercised once the repo is pushed to GitHub in Task 20.
 This repository is a proof-of-concept for two complementary controls that keep teams building infrastructure aligned with company governance:
 
 - **Probabilistic control:** this project's `governance-review` skill and `governance-reviewer` subagent read `governance/` and determine which policies apply before any design or Terraform is written.
-- **Deterministic control:** `policy/` contains OPA/Rego policies that mirror `governance/` 1:1. They run as a local pre-flight check (`conftest test infra/plan.json --policy policy`) before any change is proposed, and again as the CI gate on every pull request.
+- **Deterministic control:** `policy/` contains OPA/Rego policies that mirror `governance/` 1:1. They run as a local pre-flight check (`conftest test infra/plan.json --policy policy --all-namespaces`) before any change is proposed, and again as the CI gate on every pull request.
 
 ## Working in this repo
 
@@ -1606,7 +1603,7 @@ Any time you are about to design, plan, or write code that touches `app/` or `in
    - `terraform -chdir=infra init`
    - `terraform -chdir=infra plan -out=tfplan`
    - `terraform -chdir=infra show -json tfplan > infra/plan.json`
-   - `conftest test infra/plan.json --policy policy`
+   - `conftest test infra/plan.json --policy policy --all-namespaces`
 5. If `conftest` reports any violations, revise the Terraform and repeat step 4 until it passes cleanly. Do not present a change that fails this check.
 6. Present the Governance Review, the design, and the generated change together, so the applicable policies and how the change satisfies them are visible.
 ```
@@ -1857,7 +1854,7 @@ cd infra
 terraform plan -out=tfplan
 terraform show -json tfplan > plan.json
 cd ..
-conftest test infra/plan.json --policy policy --output table
+conftest test infra/plan.json --policy policy --all-namespaces --output table
 ```
 Expected: exactly 3 failures, one containing `security-baseline.md #1`, one containing `tagging-cost.md #3`, one containing `architecture-patterns.md #5`.
 
@@ -1902,14 +1899,14 @@ Expected: before proposing any design, the session invokes the `governance-revie
 
 - [ ] **Step 3: Confirm the local self-correction loop**
 
-Expected: after generating the Terraform for the new table, the session runs `terraform -chdir=infra plan` + `conftest test infra/plan.json --policy policy` itself before presenting the change. If the first draft is missing a required tag or uses an unapproved attribute, expect it to revise and re-run the check until clean — note in your own record whether a real correction occurred or the first draft was already clean (either is a valid outcome; a real correction is the more compelling demo moment if it happens organically).
+Expected: after generating the Terraform for the new table, the session runs `terraform -chdir=infra plan` + `conftest test infra/plan.json --policy policy --all-namespaces` itself before presenting the change. If the first draft is missing a required tag or uses an unapproved attribute, expect it to revise and re-run the check until clean — note in your own record whether a real correction occurred or the first draft was already clean (either is a valid outcome; a real correction is the more compelling demo moment if it happens organically).
 
 - [ ] **Step 4: Confirm the presented change is genuinely compliant**
 
 Run the same conftest check independently, outside the agent's own loop, against whatever Terraform it produced:
 ```bash
 cd infra && terraform plan -out=tfplan && terraform show -json tfplan > plan.json && cd ..
-conftest test infra/plan.json --policy policy --output table
+conftest test infra/plan.json --policy policy --all-namespaces --output table
 ```
 Expected: `0 failures`.
 
