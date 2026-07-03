@@ -1,0 +1,67 @@
+name: Governance CI
+
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - 'policy/**'
+      - '.github/workflows/governance-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - 'policy/**'
+      - '.github/workflows/governance-ci.yml'
+
+jobs:
+  policy-test:
+    name: OPA policy unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OPA
+        run: |
+          curl -L -o opa https://openpolicyagent.org/downloads/v0.68.0/opa_linux_amd64_static
+          chmod +x opa
+          sudo mv opa /usr/local/bin/opa
+
+      - name: Run policy unit tests
+        run: opa test policy/ -v
+
+  terraform-governance:
+    name: Terraform plan vs OPA policy
+    runs-on: ubuntu-latest
+    needs: policy-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform init
+        working-directory: infra
+        run: terraform init
+
+      - name: Terraform validate
+        working-directory: infra
+        run: terraform validate
+
+      - name: Terraform plan
+        working-directory: infra
+        run: terraform plan -out=tfplan
+
+      - name: Convert plan to JSON
+        working-directory: infra
+        run: terraform show -json tfplan > plan.json
+
+      - name: Install conftest
+        run: |
+          curl -L -o conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz
+          tar xzf conftest.tar.gz conftest
+          chmod +x conftest
+          sudo mv conftest /usr/local/bin/conftest
+
+      - name: Run conftest against the plan
+        run: conftest test infra/plan.json --policy policy --all-namespaces --output table
