@@ -1,3 +1,4 @@
+# AWS provider config for the ArchGovDemo compliant reference infra.
 terraform {
   required_version = ">= 1.5.0"
   required_providers {
