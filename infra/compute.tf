@@ -55,7 +55,7 @@ resource "aws_lb" "app" {
   security_groups    = [aws_security_group.alb.id]
   subnets            = [aws_subnet.public.id]
 
-  tags = local.required_tags
+  tags = {}
 }
 
 resource "aws_lb_target_group" "app" {
