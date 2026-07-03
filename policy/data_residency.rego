@@ -5,6 +5,15 @@ import data.governance.lib
 approved_regions := {"eu-west-1"}
 
 # Policy 7: all resources must be deployed in an approved region.
+#
+# Scope note: region is a provider-level attribute (set once in the AWS
+# provider block) and is absent from most individual resources' plan JSON,
+# so it can't be checked directly per-resource. Instead this rule inspects
+# aws_subnet.availability_zone (stripping the trailing AZ letter, e.g.
+# "eu-west-1a" -> "eu-west-1") as a proxy for the provider's configured
+# region. This covers resources placed in a subnet; it does not verify the
+# region of provider-level or global resources that carry no AZ/subnet
+# reference of their own.
 deny[msg] {
 	rc := input.resource_changes[_]
 	rc.change.actions[_] == "create"
