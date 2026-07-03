@@ -1,0 +1,1 @@
+This project has organisational governance standards in governance/. Before any design or build work in app/ or infra/, use the governance-review skill to check which policies apply.
